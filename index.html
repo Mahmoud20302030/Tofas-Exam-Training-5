@@ -1,0 +1,715 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1024">
+    <title>Tofas Pro | Global Certification Exam Simulator</title>
+    <style>
+        :root {
+            --navy: #0A192F;
+            --navy-light: #112240;
+            --gold: #D4AF37;
+            --gold-light: #F1E5AC;
+            --white: #F8F9FA;
+            --red: #E63946;
+            --green: #2A9D8F;
+            --glass-bg: rgba(17, 34, 64, 0.9);
+            --glass-border: rgba(212, 175, 55, 0.3);
+            --text-main: #E2E8F0;
+            --code-bg: #1e1e1e;
+            --header-bg: #060d1a;
+            --radio-bg: rgba(0,0,0,0.3);
+            --trick-bg: rgba(212, 175, 55, 0.1);
+            --tofas-blue: #3b82f6;
+        }
+
+        /* Light Mode Variables (Exact TOFAS Match) */
+        body.light-mode {
+            --navy: #eef2f6;
+            --navy-light: #ffffff;
+            --text-main: #222222;
+            --glass-bg: #ffffff;
+            --glass-border: #d1d5db;
+            --code-bg: #ffffff;
+            --header-bg: #003057;
+            --radio-bg: #f8fafc;
+            --trick-bg: #f0f9ff;
+            --tofas-blue: #2563eb;
+        }
+
+        /* Base Settings - Increased Font Size globally */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        
+        body { 
+            background: linear-gradient(rgba(10, 25, 47, 0.88), rgba(10, 25, 47, 0.95)), url('https://images.unsplash.com/photo-1539650116574-8efeb43e2b50?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--text-main); 
+            overflow-y: auto; 
+            overflow-x: hidden;
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh;
+            font-size: 18px; 
+        }
+
+        body.light-mode { background: #eef2f6; }
+
+        .glass { 
+            background: var(--glass-bg); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); 
+        }
+
+        /* Header */
+        header { 
+            background-color: var(--header-bg); 
+            color: var(--white); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 10px 25px; 
+            height: 80px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        body.light-mode header { border-bottom: none; }
+        
+        .header-left { display: flex; align-items: center; gap: 20px; font-weight: 900; font-size: 1.5rem; color: var(--white); letter-spacing: 1px;}
+        .header-center { display: flex; align-items: center; gap: 30px; font-size: 1.3rem; font-weight: 800; }
+        .timer { display: flex; align-items: center; gap: 8px; color: var(--white); background: rgba(255,255,255, 0.1); padding: 8px 18px; border-radius: 20px; border: 2px solid rgba(255,255,255,0.3); font-weight: 800; font-size: 1.2rem;}
+        
+        .header-controls { display: flex; gap: 15px; }
+        .btn { 
+            background: var(--white); color: var(--header-bg); border: none; 
+            padding: 10px 25px; border-radius: 25px; cursor: pointer; font-weight: 900; 
+            font-size: 1.15rem; transition: all 0.3s ease;
+        }
+        .btn:hover:not(:disabled) { background: #e0e0e0; transform: translateY(-2px);}
+        .btn-end { background: #6ee7b7; color: #064e3b; }
+        .btn-end:hover { background: #34d399; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        body:not(.light-mode) .btn { background: transparent; color: var(--gold); border: 2px solid var(--gold); }
+        body:not(.light-mode) .btn-end { background: var(--gold); color: var(--navy); }
+
+        /* Main Content */
+        .container { display: flex; flex: 1; padding: 25px; gap: 25px; min-height: 80vh; max-width: 1700px; margin: 0 auto; width: 100%;}
+        
+        .left-panel { flex: 0 0 40%; display: flex; flex-direction: column; padding: 30px; background: #e2e6eb; border: none;}
+        body:not(.light-mode) .left-panel { background: rgba(17, 34, 64, 0.9); border: 2px solid var(--glass-border); }
+        
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 20px;}
+        .q-title { font-size: 1.8rem; color: var(--text-main); font-weight: 900; }
+        .q-status { font-size: 1.1rem; border: 2px solid var(--red); padding: 5px 15px; border-radius: 6px; color: var(--red); background: var(--white); font-weight: 800;}
+        .q-status.answered { color: var(--green); border-color: var(--green); }
+        
+        .explanation-btn { 
+            background: var(--white); border: 2px solid var(--tofas-blue); color: var(--tofas-blue); 
+            padding: 8px 15px; font-size: 1.05rem; font-weight: 800; cursor: pointer; border-radius: 6px; transition: 0.3s;
+        }
+        .explanation-btn:hover { background: var(--tofas-blue); color: white; }
+        
+        .instruction-text { font-size: 1.4rem; color: var(--text-main); font-weight: 700; line-height: 1.6; margin-bottom: 20px;}
+        .inline-target { font-weight: 900; color: var(--text-main); }
+        
+        .target-output-box { 
+            background: var(--white); color: var(--text-main); padding: 25px; border-radius: 6px; 
+            font-family: 'Consolas', 'Courier New', monospace; font-size: 1.3rem; font-weight: bold;
+            min-height: 100px; box-shadow: inset 0 0 8px rgba(0,0,0,0.1); position: relative;
+        }
+        body:not(.light-mode) .target-output-box { background: var(--code-bg); color: #d4d4d4; }
+
+        .right-panel { flex: 1; overflow-y: auto; padding-inline-end: 15px; display: flex; flex-direction: column; gap: 20px;}
+        
+        .option-card { 
+            background: var(--navy-light); border-radius: 8px; display: flex; padding: 0; 
+            cursor: pointer; border: 2px solid transparent; transition: all 0.2s ease; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08); overflow: hidden;
+        }
+        .option-card:hover { border-color: #94a3b8; }
+        .option-card.selected { border-color: var(--tofas-blue); border-width: 3px; background-color: #f0f8ff;}
+        
+        body:not(.light-mode) .option-card { border-color: var(--glass-border); }
+        body:not(.light-mode) .option-card:hover { border-color: var(--gold-light); }
+        body:not(.light-mode) .option-card.selected { border-color: var(--gold); background-color: rgba(212, 175, 55, 0.08); }
+
+        .radio-col { 
+            width: 65px; background: var(--radio-bg); display: flex; flex-direction: column; 
+            align-items: center; padding-top: 25px; font-weight: 900; color: var(--tofas-blue); font-size: 1.4rem; 
+            border-inline-end: 2px solid var(--glass-border);
+        }
+        .radio-btn { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #94a3b8; margin-top: 15px; position: relative; transition: 0.3s; background: var(--white);}
+        .option-card.selected .radio-btn { border-color: var(--tofas-blue); }
+        .option-card.selected .radio-btn::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--tofas-blue); border-radius: 50%;}
+        
+        body:not(.light-mode) .radio-col { color: var(--gold); }
+        body:not(.light-mode) .option-card.selected .radio-btn { border-color: var(--gold); background: transparent; }
+        body:not(.light-mode) .option-card.selected .radio-btn::after { background: var(--gold); }
+
+        .code-col { 
+            flex: 1; font-family: 'Consolas', 'Courier New', monospace; background: var(--code-bg); 
+            padding: 25px; font-size: 1.3rem; font-weight: bold; line-height: 1.6; overflow-x: auto; white-space: pre; 
+            color: var(--text-main); direction: ltr; position: relative;
+        }
+        
+        .zoom-icon {
+            position: absolute; top: 15px; right: 15px; width: 28px; height: 28px;
+            opacity: 0.25; cursor: pointer;
+        }
+
+        /* Pro IDE Syntax Highlighting - Increased Weight */
+        .kw { color: #0000ff; font-weight: 900;} 
+        body:not(.light-mode) .kw { color: #569cd6; font-weight: 900;}
+        .str { color: #a31515; font-weight: 800;} 
+        body:not(.light-mode) .str { color: #ce9178; font-weight: 800;}
+        .num { color: #098658; font-weight: 900;} 
+        body:not(.light-mode) .num { color: #b5cea8; font-weight: 900;}
+
+        /* Perfected Mathematical Circular Footer */
+        .footer-wrapper {
+            padding: 60px 20px; background: var(--header-bg); border-top: 3px solid var(--gold);
+            display: flex; justify-content: center; align-items: center; margin-top: auto;
+            position: relative; overflow: hidden; height: 450px; flex-shrink: 0;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.2);
+        }
+
+        .circle-container { position: relative; width: 400px; height: 400px; }
+
+        .rotating-svg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            animation: rotateText 25s linear infinite; z-index: 2;
+        }
+
+        @keyframes rotateText { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .text-path-style { font-size: 20px; font-weight: bold; fill: var(--text-main); font-family: 'Segoe UI', Tahoma, sans-serif; letter-spacing: 5px; }
+        body.light-mode .text-path-style { fill: #fff; }
+        .name-highlight { font-size: 26px; font-weight: 900; fill: var(--gold); font-family: 'Impact', 'Arial Black', sans-serif; letter-spacing: 3px; text-transform: uppercase;}
+
+        .center-prayer {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 280px; text-align: center; font-size: 2.2rem; direction: rtl;
+            font-weight: 900; color: var(--gold); text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+            line-height: 1.5; z-index: 10; font-family: 'Arial', sans-serif;
+        }
+
+        /* =========================================
+           Professional Full Screen Login Overlay
+           ========================================= */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(10, 25, 47, 0.95), rgba(10, 25, 47, 0.98)), url('https://images.unsplash.com/photo-1539650116574-8efeb43e2b50?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover; z-index: 2000;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(10px);
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        body.light-mode #login-overlay {
+            background: linear-gradient(rgba(238, 242, 246, 0.95), rgba(255, 255, 255, 0.98)), url('https://images.unsplash.com/photo-1539650116574-8efeb43e2b50?q=80&w=2070&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+        }
+        
+        .login-card {
+            width: 100%; max-width: 500px; padding: 50px;
+            background: var(--navy-light); border: 4px solid var(--gold);
+            border-radius: 15px; text-align: center; position: relative;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        body.light-mode .login-card { border-color: var(--tofas-blue); }
+
+        .login-step { transition: opacity 0.4s ease, transform 0.4s ease; width: 100%; }
+        .login-step.hidden { display: none; }
+        
+        .login-title { font-size: 2.6rem; font-weight: 900; color: var(--gold); margin-bottom: 10px; }
+        body.light-mode .login-title { color: var(--tofas-blue); }
+        .login-subtitle { font-size: 1.4rem; font-weight: bold; color: var(--text-main); margin-bottom: 35px; opacity: 0.8; }
+        
+        .input-group { margin-bottom: 25px; text-align: start; }
+        .input-group label { display: block; font-size: 1.3rem; font-weight: 900; margin-bottom: 10px; color: var(--text-main); }
+        .input-group input { 
+            width: 100%; padding: 18px; font-size: 1.4rem; font-weight: bold;
+            border: 3px solid var(--glass-border); border-radius: 10px;
+            background: var(--white); color: #222; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-color: var(--tofas-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); }
+        body:not(.light-mode) .input-group input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        
+        .btn-login { 
+            width: 100%; padding: 18px; font-size: 1.6rem; margin-top: 15px; 
+            background: var(--tofas-blue); color: white; border: none; border-radius: 10px;
+            font-weight: 900; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .btn-login:hover { background: #2563eb; transform: translateY(-3px); }
+        body:not(.light-mode) .btn-login { background: var(--gold); color: var(--navy); }
+        body:not(.light-mode) .btn-login:hover { background: var(--gold-light); }
+        
+        .err-msg { color: var(--red); font-weight: 900; margin-top: 20px; min-height: 25px; font-size: 1.3rem;}
+
+        /* Language Toggle in Login */
+        .login-lang-btn {
+            position: absolute; top: 15px; right: 20px; background: transparent; border: 2px solid var(--text-main);
+            color: var(--text-main); padding: 5px 15px; border-radius: 20px; font-weight: bold; cursor: pointer;
+        }
+
+        /* Modals & Animations */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--navy-light); border: 3px solid var(--gold); padding: 50px; border-radius: 12px; text-align: center; max-width: 700px; width: 90%; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes pop { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .gift-icon { font-size: 80px; margin-bottom: 25px; display: inline-block; animation: bounce 1s infinite alternate;}
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+        
+        .result-code { text-align: left; background: var(--code-bg); color: var(--text-main); padding: 20px; border-radius: 6px; font-family: monospace; font-size: 1.2rem; font-weight: bold; margin-top: 15px; border-inline-start: 4px solid #ccc; direction: ltr; line-height: 1.6;}
+        .correct-ans { color: var(--green); font-weight: 900; }
+        .wrong-ans { color: var(--red); font-weight: 900; }
+        .trick-box { background: var(--trick-bg); border-inline-start: 5px solid var(--tofas-blue); padding: 20px; margin-top: 15px; font-size: 1.2rem; font-weight: bold; border-radius: 0 6px 6px 0; color: var(--text-main); line-height: 1.6;}
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="light-mode">
+
+    <!-- LOGIN SYSTEM OVERLAY -->
+    <div id="login-overlay">
+        <div class="login-card glass">
+            <button class="login-lang-btn" id="login-lang-btn" onclick="toggleLanguage()">🌐 العربية</button>
+            
+            <!-- Step 1: System Admin -->
+            <div id="step-1" class="login-step">
+                <h2 class="login-title" id="t-sys-title">System Authorization</h2>
+                <p class="login-subtitle" id="t-sys-sub">Please enter center credentials</p>
+                <div class="input-group">
+                    <label id="t-sys-id-lbl">Center ID</label>
+                    <input type="text" id="sys-id" value="Tofas103">
+                </div>
+                <div class="input-group">
+                    <label id="t-sys-pass-lbl">Password</label>
+                    <input type="password" id="sys-pass" value="Sprix103">
+                </div>
+                <button class="btn-login" id="t-sys-btn" onclick="handleStep1()">Verify & Continue</button>
+                <p id="err-step1" class="err-msg"></p>
+            </div>
+
+            <!-- Step 2: Student Portal -->
+            <div id="step-2" class="login-step hidden">
+                <h2 class="login-title" id="t-stu-title">Student Portal</h2>
+                <p class="login-subtitle" id="t-stu-sub">Enter your exam details</p>
+                <div class="input-group">
+                    <label id="t-stu-code-lbl">Student Code</label>
+                    <input type="text" id="stu-code" placeholder="e.g. 102938">
+                </div>
+                <div class="input-group">
+                    <label id="t-stu-pass-lbl">Password</label>
+                    <input type="password" id="stu-pass" placeholder="******">
+                </div>
+                <button class="btn-login" id="t-stu-btn" onclick="handleStep2()">Start Exam</button>
+                <p id="err-step2" class="err-msg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="main-app">
+        <header>
+            <div class="header-left">
+                <span style="font-size: 2.2rem; font-weight: bold;">≡</span>
+                <span>List of <br> Questions</span>
+            </div>
+            <div class="header-center">
+                <button class="btn" id="btn-back" onclick="changeQuestion(-1)">Back</button>
+                <span id="q-counter" style="color: var(--white); background: rgba(0,0,0,0.2); padding: 8px 20px; border-radius: 6px;"><span id="t-q-title">Question</span> <span id="q-num-display">1</span> / 20</span>
+                <div class="timer">⏱ <span id="time-display">40</span> minutes remaining</div>
+                <button class="btn" id="btn-next" onclick="changeQuestion(1)">Next</button>
+            </div>
+            <div class="header-controls">
+                <button class="btn" id="btn-theme" onclick="toggleTheme()">🌙 Dark</button>
+                <button class="btn" id="btn-lang" onclick="toggleLanguage()">🌐 العربية</button>
+                <button class="btn btn-end" id="btn-submit" onclick="finishTest()">End Test</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="left-panel glass">
+                <div class="question-header">
+                    <div><span class="q-title"><span id="t-q-word">Question</span> <span id="q-num-text">1</span></span> <span class="q-status" id="q-status-badge">Unanswered</span></div>
+                    <button class="explanation-btn" id="t-view-exp">View the<br>code explanation</button>
+                </div>
+                <p class="instruction-text" id="t-instruction"></p>
+                <div class="target-output-box" id="target-output" style="direction: ltr;">
+                    <svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                </div>
+            </div>
+
+            <div class="right-panel" id="options-container">
+            </div>
+        </div>
+
+        <div class="footer-wrapper">
+            <div class="circle-container">
+                <svg viewBox="0 0 500 500" class="rotating-svg">
+                    <defs>
+                        <path id="textCirclePath" d="M 250, 440 A 190,190 0 1,1 250,60 A 190,190 0 1,1 250,440" />
+                    </defs>
+                    <circle cx="250" cy="250" r="215" fill="none" stroke="rgba(212, 175, 55, 0.2)" stroke-width="2" />
+                    <circle cx="250" cy="250" r="165" fill="none" stroke="rgba(212, 175, 55, 0.2)" stroke-width="2" />
+                    <text>
+                        <textPath href="#textCirclePath" startOffset="50%" text-anchor="middle" class="text-path-style">
+                            ALL RIGHTS RESERVED ®© DESIGN & PROGRAMMING BY <tspan class="name-highlight">MAHMOUD MOHAMED</tspan>
+                        </textPath>
+                    </text>
+                </svg>
+                <div class="center-prayer">ولا تنسونا من خالص دعائكم بظهر الغيب</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motivation Modal -->
+    <div class="modal-overlay" id="gift-modal">
+        <div class="modal-content">
+            <div class="gift-icon">🎁</div>
+            <h2 id="gift-title" style="color: var(--tofas-blue); margin-bottom: 20px; font-size: 2.2rem; font-weight: 900;">Executive Milestone!</h2>
+            <p id="gift-text" style="margin: 25px 0; font-size: 1.5rem; font-weight: bold; line-height: 1.5;"></p>
+            <button class="btn btn-end" id="btn-continue" style="margin-top: 25px; font-size: 1.3rem; padding: 12px 35px;" onclick="closeModal('gift-modal')">Continue</button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal-overlay" id="result-modal">
+        <div class="modal-content" style="max-height: 90vh; overflow-y: auto; text-align: start; width: 100%; max-width: 1000px;">
+            <h2 style="text-align: center; margin-bottom: 15px; color: var(--header-bg); font-size: 2.5rem; font-weight: 900;" id="t-result-title">Official Audit Report</h2>
+            <h3 style="text-align: center; margin-bottom: 40px; color: var(--text-main); font-size: 1.8rem; font-weight: bold;" id="final-score"></h3>
+            <div id="review-container"></div>
+            <div style="text-align: center; margin-top: 40px;">
+                <button class="btn btn-end" id="btn-restart" style="padding: 15px 40px; font-size: 1.4rem;" onclick="location.reload()">Restart Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const i18n = {
+            en: {
+                back: "Back", next: "Next", submit: "End Test", question: "Question", 
+                instructionBox: "Select the program that outputs the following:", 
+                instructionInline: "Select the program that outputs",
+                viewExp: "View the<br>code explanation", themeLight: "☀️ Light", themeDark: "🌙 Dark",
+                langToggle: "🌐 العربية", unans: "Unanswered", ans: "Answered",
+                giftTitle: "Excellent Progress!", continueBtn: "Continue",
+                m5: "Great job! You've completed 25% of the exam.",
+                m10: "Halfway there! Keep up the good work.",
+                m15: "Almost finished! Stay focused for the final questions.",
+                resultTitle: "Test Results", score: "Your Score", restart: "Restart Test",
+                yourProto: "Your Answer", masterProto: "Correct Answer", option: "Option",
+                notExec: "Not Answered", trickTag: "Professional Trick:",
+                
+                /* Login Translations */
+                sysTitle: "System Authorization", sysSub: "Please enter center credentials",
+                sysIdLbl: "Center ID", sysPassLbl: "Password", sysBtn: "Verify & Continue",
+                stuTitle: "Student Portal", stuSub: "Enter your exam details",
+                stuCodeLbl: "Student Code", stuPassLbl: "Password", stuBtn: "Start Exam",
+                errSys: "⚠ Invalid System Credentials!", errStu: "⚠ Please enter Code and Password."
+            },
+            ar: {
+                back: "رجوع", next: "التالي", submit: "إنهاء الاختبار", question: "السؤال", 
+                instructionBox: "اختر البرنامج الذي يطبع المخرجات التالية:",
+                instructionInline: "اختر البرنامج الذي يطبع",
+                viewExp: "عرض<br>شرح الكود", themeLight: "☀️ المضيء", themeDark: "🌙 الليلي",
+                langToggle: "🌐 English", unans: "غير مجاب", ans: "تمت الإجابة",
+                giftTitle: "إنجاز رائع!", continueBtn: "متابعة",
+                m5: "عمل ممتاز! لقد أنهيت 25% من الاختبار بنجاح.",
+                m10: "وصلت لمنتصف الطريق! استمر بهذا الأداء القوي.",
+                m15: "خطوات معدودة نحو النهاية! حافظ على تركيزك.",
+                resultTitle: "نتيجة التقييم", score: "الدرجة النهائية", restart: "إعادة الاختبار",
+                yourProto: "إجابتك", masterProto: "الإجابة الصحيحة", option: "الخيار",
+                notExec: "لم تتم الإجابة", trickTag: "التركة البرمجية:",
+                
+                /* Login Translations */
+                sysTitle: "مصادقة النظام", sysSub: "الرجاء إدخال بيانات المركز المعتمدة",
+                sysIdLbl: "معرف النظام (Center ID)", sysPassLbl: "كلمة المرور", sysBtn: "تحقق ومتابعة",
+                stuTitle: "بوابة الطالب", stuSub: "أدخل بيانات الاختبار الخاصة بك",
+                stuCodeLbl: "كود الطالب", stuPassLbl: "كلمة المرور", stuBtn: "بدء الاختبار",
+                errSys: "⚠ بيانات النظام غير صحيحة!", errStu: "⚠ الرجاء إدخال كود الطالب وكلمة المرور."
+            }
+        };
+
+        let currentLang = 'en';
+        let isLightMode = true;
+
+        const fmt = (code) => {
+            let strMap = [], numMap = [];
+            code = code.replace(/"[^"]*"/g, match => { strMap.push(match); return `__STR${strMap.length - 1}__`; });
+            code = code.replace(/\b\d+\b/g, match => { numMap.push(match); return `__NUM${numMap.length - 1}__`; });
+            code = code.replace(/\b(let|if|else)\b/g, '<span class="kw">$1</span>');
+            code = code.replace(/console\.log/g, '<span class="kw">console.log</span>');
+            code = code.replace(/__NUM(\d+)__/g, (match, i) => `<span class="num">${numMap[i]}</span>`);
+            code = code.replace(/__STR(\d+)__/g, (match, i) => `<span class="str">${strMap[i]}</span>`);
+            return code;
+        };
+
+        const questionsData = [
+            { target: 'Banana', isInline: false, options: ['let fruit > "Banana";\n\nfruit;', 'let fruit > "Banana";\n\nconsole.log(fruit);', 'let fruit = "Banana";\n\nfruit;', 'let fruit = "Banana";\n\nconsole.log(fruit);'], correct: 3, trick_en: 'Declaring a variable requires the "=" operator, and output requires console.log().', trick_ar: 'تعريف المتغير يتطلب استخدام علامة "="، والطباعة تتطلب console.log().' },
+            { target: 'Train\nBus', isInline: false, options: ['let vehicle = "Train";\n\nconsole.log(vehicle);\nvehicle = "Bus";\nconsole.log(vehicle);', 'let vehicle = "Train";\n\nvehicle;\nvehicle < "Bus";\nvehicle;', 'let vehicle = "Train";\n\nconsole.log(vehicle);\nvehicle < "Bus";\nconsole.log(vehicle);', 'let vehicle = "Train";\n\nvehicle;\nvehicle = "Bus";\nvehicle;'], correct: 0, trick_en: 'Variables can be reassigned. Log the variable, change it, and log it again.', trick_ar: 'يمكن إعادة تعيين المتغيرات. اطبع المتغير، غير قيمته، ثم اطبعه مجدداً للحصول على التسلسل.' },
+            { target: 'Over capacity', isInline: false, options: ['let passengers = 12;\nlet additionalPassengers = 4;\nlet capacity = 15;\n\nelse ((passengers + additionalPassengers) > capacity) {\n  console.log("Over capacity");\n} else {\n  console.log("Starting to move.");\n}', 'let passengers = 12;\nlet additionalPassengers = 4;\nlet capacity = 15;\n\nelse ((passengers / additionalPassengers) > capacity) {\n  console.log("Over capacity");\n} else {\n  console.log("Starting to move.");\n}', 'let passengers = 12;\nlet additionalPassengers = 4;\nlet capacity = 15;\n\nif ((passengers / additionalPassengers) > capacity) {\n  console.log("Over capacity");\n} else {\n  console.log("Starting to move.");\n}', 'let passengers = 12;\nlet additionalPassengers = 4;\nlet capacity = 15;\n\nif ((passengers + additionalPassengers) > capacity) {\n  console.log("Over capacity");\n} else {\n  console.log("Starting to move.");\n}'], correct: 3, trick_en: 'Conditional statements must start with "if", not "else". Math: 12 + 4 = 16 > 15.', trick_ar: 'الجملة الشرطية تبدأ بـ if وليس else. رياضياً 12+4=16 وهي أكبر من 15.' },
+            { target: 'Not enough seats.', isInline: true, options: ['let seatNum = 30;\nlet peopleNum = 20;\n\npeopleNum < peopleNum + 20;\nelse (seatNum < peopleNum) {\n  console.log("Not enough seats.");\n}', 'let seatNum = 30;\nlet peopleNum = 20;\n\npeopleNum = peopleNum + 20;\nif (seatNum < peopleNum) {\n  console.log("Not enough seats.");\n}', 'let seatNum = 30;\nlet peopleNum = 20;\n\npeopleNum = peopleNum + 20;\nelse (seatNum < peopleNum) {\n  console.log("Not enough seats.");\n}', 'let seatNum = 30;\nlet peopleNum = 20;\n\npeopleNum < peopleNum + 20;\nif (seatNum < peopleNum) {\n  console.log("Not enough seats.");\n}'], correct: 1, trick_en: 'Variables are updated via assignment (=). The expression < does not alter the variable.', trick_ar: 'تحديث المتغيرات يتم بعلامة التعيين (=). المعامل < لا يغير القيمة.' },
+            { target: 'You passed because the average score exceeded 80.', isInline: true, options: ['let japaneseScore = 90;\nlet mathScore = 100;\nlet average = (japaneseScore - mathScore) / 2;\n\nif (average < 80) {\n  console.log("You failed because the average score did not exceed 80.");\n} else {\n  console.log("You passed because the average score exceeded 80.");\n}', 'let japaneseScore = 90;\nlet mathScore = 100;\nlet average = (japaneseScore + mathScore) / 2;\n\nif (average < 80) {\n  console.log("You failed because the average score did not exceed 80.");\n} else {\n  console.log("You passed because the average score exceeded 80.");\n}', 'let japaneseScore = 90;\nlet mathScore = 100;\nlet average = (japaneseScore + mathScore) / 2;\n\nif (average < 80) {\n  console.log("You failed because the average score did not exceed 80.");\n} if {\n  console.log("You passed because the average score exceeded 80.");\n}', 'let japaneseScore = 90;\nlet mathScore = 100;\nlet average = (japaneseScore - mathScore) / 2;\n\nif (average < 80) {\n  console.log("You failed because the average score did not exceed 80.");\n} if {\n  console.log("You passed because the average score exceeded 80.");\n}'], correct: 1, trick_en: 'Average = sum divided by count (+). 95 is not < 80, so the "else" block runs.', trick_ar: 'المتوسط هو المجموع (+). 95 ليس أقل من 80 لذا يتم تنفيذ كود else الصحيح البناء.' },
+            { target: 'My friend is older.', isInline: true, options: ['let myAge = 10;\nlet friendAge = 12;\n\nif (myAge > friendAge) {\n  console.log("I\'m older.");\n} else {\n  console.log("My friend is older.");\n}', 'let myAge == 10;\nlet friendAge == 12;\n\nif (myAge > friendAge) {\n  console.log("I\'m older.");\n} else {\n  console.log("My friend is older.");\n}', 'let myAge = 10;\nlet friendAge = 12;\n\nif (myAge > friendAge) {\n  console.log("I\'m older.");\n} else {\n  console.log("My friend is older.");\n}', 'let myAge == 10;\nlet friendAge == 12;\n\nif (myAge > friendAge) {\n  console.log("I\'m older.");\n} else {\n  console.log("My friend is older.");\n}'], correct: 0, trick_en: 'Variables are declared using (=). Double equals (==) is for comparison.', trick_ar: 'إعلان المتغير يتم بعلامة (=)، بينما (==) للمقارنة.' },
+            { target: 'Tomorrow\'s forecast is cloudy.', isInline: true, options: ['let weatherForecast = "Cloudy";\n\nif (weatherForecast == "Sunny") {\n  console.log("Tomorrow\'s forecast is sunny.");\n} else if (weatherForecast == "Cloudy") {\n  console.log("Tomorrow\'s forecast is cloudy.");\n} else {\n  console.log("Tomorrow\'s forecast is bad weather.");\n}', 'let weatherForecast "Cloudy";\n\nif (weatherForecast == "Sunny") {\n  console.log("Tomorrow\'s forecast is sunny.");\n} else (weatherForecast == "Cloudy") {\n  console.log("Tomorrow\'s forecast is cloudy.");\n} else {\n  console.log("Tomorrow\'s forecast is bad weather.");\n}', 'let weatherForecast "Cloudy";\n\nif (weatherForecast == "Sunny") {\n  console.log("Tomorrow\'s forecast is sunny.");\n} else if (weatherForecast == "Cloudy") {\n  console.log("Tomorrow\'s forecast is cloudy.");\n} else {\n  console.log("Tomorrow\'s forecast is bad weather.");\n}', 'let weatherForecast = "Cloudy";\n\nif (weatherForecast == "Sunny") {\n  console.log("Tomorrow\'s forecast is sunny.");\n} else (weatherForecast == "Cloudy") {\n  console.log("Tomorrow\'s forecast is cloudy.");\n} else {\n  console.log("Tomorrow\'s forecast is bad weather.");\n}'], correct: 0, trick_en: 'Variable declarations need "=". "else" blocks cannot take conditions without "if".', trick_ar: 'التعريف يحتاج "=" والدالة else لا تقبل شروطاً بدون if.' },
+            { target: 'We rent out large meeting rooms.', isInline: true, options: ['let peopleNum = 25;\n\nif (peopleNum < 10) {\n  console.log("We rent out small meeting rooms.");\n} else if (peopleNum < 30) {\n  console.log("We rent out large meeting rooms.");\n} else {\n  console.log("No suitable meeting rooms are available.");\n}', 'let peopleNum = 25;\n\nif else (peopleNum < 10) {\n  console.log("We rent out small meeting rooms.");\n} else (peopleNum < 30) {\n  console.log("We rent out large meeting rooms.");\n} else {\n  console.log("No suitable meeting rooms are available.");\n}', 'let peopleNum = 25;\n\nif else (peopleNum < 10) {\n  console.log("We rent out small meeting rooms.");\n} else if (peopleNum < 30) {\n  console.log("We rent out large meeting rooms.");\n} else {\n  console.log("No suitable meeting rooms are available.");\n}', 'let peopleNum = 25;\n\nif (peopleNum < 10) {\n  console.log("We rent out small meeting rooms.");\n} else (peopleNum < 30) {\n  console.log("We rent out large meeting rooms.");\n} else {\n  console.log("No suitable meeting rooms are available.");\n}'], correct: 0, trick_en: 'Cannot start with "if else". Only "else if" is valid for secondary conditions.', trick_ar: 'لا يمكن البدء بـ if else في الشروط.' },
+            { target: 'I love omelet rice.', isInline: true, options: ['let favoriteFood = "Omelet rice";\n\nif (favoriteFood > "Omelet rice") {\n  console.log("I love omelet rice.");\n}', 'let favoriteFood = "Omelet rice";\n\nif (favoriteFood == "Omelet rice") {\n  console.log("I love omelet rice.");\n}', 'let favoriteFood = "Omelet rice";\n\nif (favoriteFood == "Omelet rice") {\n  console.log = ("I love omelet rice.");\n}', 'let favoriteFood = "Omelet rice";\n\nif (favoriteFood > "Omelet rice") {\n  console.log = ("I love omelet rice.");\n}'], correct: 1, trick_en: 'console.log requires parentheses "()", not "=". Exact string matching uses "==".', trick_ar: 'console.log هي دالة تستخدم ()، والمقارنة النصية الدقيقة بـ (==).' },
+            { target: 'That will be 200 yen.', isInline: false, options: ['let order = "Orange juice";\n\nif (order > "Apple juice") {\n  console.log("That will be 250 yen.");\n} else if (order > "Orange juice") {\n  console.log("That will be 200 yen.");\n} else {\n  console.log("Currently out of stock.");\n}', 'let order = "Orange juice";\n\nif (order == "Apple juice") {\n  console.log("That will be 250 yen.");\n} else if (order == "Orange juice") {\n  console.log("That will be 200 yen.");\n} else {\n  console.log("Currently out of stock.");\n}', 'let order = "Orange juice";\n\nif (order > "Apple juice") {\n  console.log("That will be 250 yen.");\n} else (order > "Orange juice") {\n  console.log("That will be 200 yen.");\n} else {\n  console.log("Currently out of stock.");\n}', 'let order = "Orange juice";\n\nif (order == "Apple juice") {\n  console.log("That will be 250 yen.");\n} else (order == "Orange juice") {\n  console.log("That will be 200 yen.");\n} else {\n  console.log("Currently out of stock.");\n}'], correct: 1, trick_en: 'Comparison > is alphabetical ("O" > "A" is true), which triggers the wrong block. Use ==.', trick_ar: 'استخدام (>) يقارن أبجدياً وسيفعل الكود الخاطئ. يجب استخدام (==) للتطابق.' },
+            { target: 'I\'ll eat a snack.', isInline: false, options: ['let action = "Studying";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action = "I\'ll eat a snack.";\n}\nconsole.log(action);', 'let action = "Studying";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action("I\'ll eat a snack.");\n}\nconsole.log(action);', 'let action = "Studying";\nlet timeZone = 16;\n\nif (timeZone < 15) {\n  action = "I\'ll eat a snack.";\n}\nconsole.log(action);', 'let action = "Studying";\nlet timeZone = 16;\n\nif (timeZone > 15) {\n  action("I\'ll eat a snack.");\n}\nconsole.log(action);'], correct: 0, trick_en: 'Variables update via assignment `=`, not by acting like a function `()`.', trick_ar: 'تحدث المتغيرات بـ (=) وليس كدالة ().' },
+            { target: 'You can buy snacks.', isInline: true, options: ['let money = 300;\n\nelse (money == 100) {\n  console.log("You can buy snacks.");\n}', 'let money = 300;\n\nif (money == 100) {\n  console.log("You can buy snacks.");\n}', 'let money = 300;\n\nif (money > 100) {\n  console.log("You can buy snacks.");\n}', 'let money = 300;\n\nelse (money > 100) {\n  console.log("You can buy snacks.");\n}'], correct: 2, trick_en: 'Cannot start block with `else`. 300 is > 100, so that if-condition executes.', trick_ar: 'لا يمكن البداية بـ else. والشرط الرياضي 300 > 100 صحيح هنا.' },
+            { target: 'Water boils\nWater freezes', isInline: false, options: ['let waterTemp = 100;\nif (waterTemp == 100) {\n  console.log("Water boils");\n}\nwaterTemp = -5;\nif (waterTemp < 0) {\n  console.log("Water freezes");\n}', 'let waterTemp = 100;\nif (waterTemp < 100) {\n  console.log("Water boils");\n}\nwaterTemp = -5;\nif (waterTemp == 0) {\n  console.log("Water freezes");\n}', 'let waterTemp = 100;\nif (waterTemp < 100) {\n  console.log("Water boils");\n}\nwaterTemp = -5;\nif (waterTemp < 0) {\n  console.log("Water freezes");\n}', 'let waterTemp = 100;\nif (waterTemp == 100) {\n  console.log("Water boils");\n}\nwaterTemp = -5;\nif (waterTemp == 0) {\n  console.log("Water freezes");\n}'], correct: 0, trick_en: 'Reassigning the variable to -5 allows the second `< 0` condition to evaluate to true.', trick_ar: 'إعادة تعيين المتغير لـ -5 تجعل شرط (< 0) صحيحاً ويطبع الجملة الثانية.' },
+            { target: 'I am going to school.', isInline: true, options: ['if (timeZone == 8) {\n  "I am going to school.";\n}\nlet timeZone = 8;', 'let timeZone = 8;\nif (timeZone == 8) {\n  "I am going to school.";\n}', 'if (timeZone == 8) {\n  console.log("I am going to school.");\n}\nlet timeZone = 8;', 'let timeZone = 8;\nif (timeZone == 8) {\n  console.log("I am going to school.");\n}'], correct: 3, trick_en: 'Variables must be declared *before* use. Pure strings don\'t print without console.log().', trick_ar: 'يعلن المتغير قبل استخدامه. النصوص لا تطبع بدون console.log.' },
+            { target: 'I\'ll buy two 100-yen lemons.\nI\'ll buy three 300-yen strawberries.\nMy current balance is as follows.\n1900', isInline: false, options: ['let money = 3000;\nconsole.log("I\'ll buy two 100-yen lemons.");\nmoney = money - (100 * 2);\nconsole.log("I\'ll buy three 300-yen strawberries.");\nmoney = money - (300 * 3);\nconsole.log("My current balance is as follows.");\nconsole.log(money);', 'let money = 3000;\nconsole.log("I\'ll buy two 100-yen lemons.");\nmoney = money - (100 / 2);\nconsole.log("I\'ll buy three 300-yen strawberries.");\nmoney = money - (300 / 3);\nconsole.log("My current balance is as follows.");\nconsole.log(money);', 'console.log("I\'ll buy two 100-yen lemons.");\nmoney = money - (100 * 2);\nconsole.log("I\'ll buy three 300-yen strawberries.");\nmoney = money - (300 * 3);\nconsole.log("My current balance is as follows.");\nconsole.log(money);\nlet money = 3000;', 'console.log("I\'ll buy two 100-yen lemons.");\nmoney = money - (100 / 2);\nconsole.log("I\'ll buy three 300-yen strawberries.");\nmoney = money - (300 / 3);\nconsole.log("My current balance is as follows.");\nconsole.log(money);\nlet money = 3000;'], correct: 0, trick_en: 'Declare at the top. Use multiplication (*) to find total cost, not division (/).', trick_ar: 'الضرب (*) هو الصحيح لحساب التكلفة الإجمالية وليس القسمة.' },
+            { target: '50', isInline: true, options: ['console.log(num1 * num2);\nlet num1 = 10;\nlet num2 = 5;', 'let num1 = 10;\nlet num2 = 5;\nconsole.log(num1 * num2);', 'console.log(num1 + num2);\nlet num1 = 10;\nlet num2 = 5;', 'let num1 = 10;\nlet num2 = 5;\nconsole.log(num1 + num2);'], correct: 1, trick_en: 'Declare before calling. Math validation: 10 * 5 = 50.', trick_ar: 'التعريف قبل الاستدعاء. والعملية الصحيحة 10 * 5 = 50.' },
+            { target: 'Your savings have increased.\n200,000 yen', isInline: false, options: ['let savingBalance = "100,000 yen";\nsavingBalance("200,000 yen");\nconsole.log("Your savings have increased.");\nconsole.log(savingBalance);', 'let savingBalance = "100,000 yen";\nconsole.log("Your savings have increased.");\nconsole.log(savingBalance);\nsavingBalance("200,000 yen");', 'let savingBalance = "100,000 yen";\nconsole.log("Your savings have increased.");\nconsole.log(savingBalance);\nsavingBalance = "200,000 yen";', 'let savingBalance = "100,000 yen";\nsavingBalance = "200,000 yen";\nconsole.log("Your savings have increased.");\nconsole.log(savingBalance);'], correct: 3, trick_en: 'Update variables with `=`. You must update the variable *before* logging it.', trick_ar: 'حدث المتغير بـ (=) وافعل ذلك *قبل* طباعته لرؤية النتيجة الجديدة.' },
+            { target: 'Car\nShinkansen\nAirplane', isInline: false, options: ['let vehicle = "Car";\nconsole.log(vehicle);\nvehicle = "Shinkansen";\nconsole.log(vehicle);\nvehicle = "Airplane";\nconsole.log(vehicle);', 'let vehicle = "Car";\nvehicle = "Shinkansen";\nvehicle = "Airplane";\nconsole.log(vehicle);\nconsole.log(vehicle);\nconsole.log(vehicle);', 'let vehicle = "Car";\nconsole.log(vehicle);\nvehicle "Shinkansen";\nconsole.log(vehicle);\nvehicle "Airplane";\nconsole.log(vehicle);', 'let vehicle = "Car";\nvehicle "Shinkansen";\nvehicle "Airplane";\nconsole.log(vehicle);\nconsole.log(vehicle);\nconsole.log(vehicle);'], correct: 0, trick_en: 'You must `console.log` immediately after every variable assignment to print the sequence.', trick_ar: 'للحصول على المخرجات المتسلسلة، يجب وضع كود الطباعة فوراً بعد كل تغيير في المتغير.' },
+            { target: 'I have a birthday this month.', isInline: false, options: ['let month = "July";\nif (birthdayMonth == month) {\n  console.log("I have a birthday this month.");\n} if {\n  console.log("It\'s not my birthday yet.");\n}\nlet birthdayMonth = "July";', 'let month = "July";\nif (birthdayMonth == month) {\n  console.log("I have a birthday this month.");\n} else {\n  console.log("It\'s not my birthday yet.");\n}\nlet birthdayMonth = "July";', 'let month = "July";\nlet birthdayMonth = "July";\nif (birthdayMonth == month) {\n  console.log("I have a birthday this month.");\n} if {\n  console.log("It\'s not my birthday yet.");\n}', 'let month = "July";\nlet birthdayMonth = "July";\nif (birthdayMonth == month) {\n  console.log("I have a birthday this month.");\n} else {\n  console.log("It\'s not my birthday yet.");\n}'], correct: 3, trick_en: 'Declare all used variables first. An `else` block operates without conditions.', trick_ar: 'إعلان المتغيرات أولاً، والـ else تكتب بمفردها بشكل صحيح.' },
+            { target: 'You can purchase a book.', isInline: false, options: ['let bookPrice = 1500;\nlet myWallet = 10000;\nif (myWallet > bookPrice) {\n  console.log("You can purchase a book.");\n} else {\n  console.log("Not enough money");\n}', 'if (myWallet < bookPrice) {\n  console.log("You can purchase a book.");\n} else {\n  console.log("Not enough money");\n}\nlet bookPrice = 1500;\nlet myWallet = 10000;', 'if (myWallet > bookPrice) {\n  console.log("You can purchase a book.");\n} else {\n  console.log("Not enough money");\n}\nlet bookPrice = 1500;\nlet myWallet = 10000;', 'let bookPrice = 1500;\nlet myWallet = 10000;\nif (myWallet < bookPrice) {\n  console.log("You can purchase a book.");\n} else {\n  console.log("Not enough money");\n}'], correct: 0, trick_en: 'Variables before logic. Logic check: Wallet (10000) > Price (1500).', trick_ar: 'المنطق: المتغيرات أولاً، ومبلغ المحفظة يجب أن يكون أكبر من (>) السعر.' }
+        ];
+
+        function shuffleOptions() {
+            questionsData.forEach(q => {
+                let optionsWithMeta = q.options.map((opt, index) => ({ text: opt, isCorrect: index === q.correct }));
+                for (let i = optionsWithMeta.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [optionsWithMeta[i], optionsWithMeta[j]] = [optionsWithMeta[j], optionsWithMeta[i]];
+                }
+                q.options = optionsWithMeta.map(o => o.text);
+                q.correct = optionsWithMeta.findIndex(o => o.isCorrect);
+            });
+        }
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(20).fill(null);
+        let timerInterval;
+
+        window.onload = () => {
+            updateUILanguage();
+        };
+
+        // --- Login Logic ---
+        function handleStep1() {
+            const id = document.getElementById('sys-id').value;
+            const pass = document.getElementById('sys-pass').value;
+            if (id === 'Tofas103' && pass === 'Sprix103') {
+                document.getElementById('step-1').classList.add('hidden');
+                document.getElementById('step-2').classList.remove('hidden');
+                document.getElementById('err-step1').innerText = '';
+            } else {
+                document.getElementById('err-step1').innerText = i18n[currentLang].errSys;
+            }
+        }
+
+        function handleStep2() {
+            const code = document.getElementById('stu-code').value;
+            const pass = document.getElementById('stu-pass').value;
+            if (code.trim() !== '' && pass.trim() !== '') {
+                document.getElementById('login-overlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-overlay').style.display = 'none';
+                    initApp(); // Start Exam Engine
+                }, 500);
+            } else {
+                document.getElementById('err-step2').innerText = i18n[currentLang].errStu;
+            }
+        }
+
+        function initApp() {
+            shuffleOptions();
+            renderQuestion();
+            startTimer(40 * 60);
+        }
+
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            document.getElementById('btn-theme').innerText = isLightMode ? i18n[currentLang].themeDark : i18n[currentLang].themeLight;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            updateUILanguage();
+            if(document.getElementById('login-overlay').style.display === 'none') {
+                renderQuestion();
+            }
+        }
+
+        function updateUILanguage() {
+            const txt = i18n[currentLang];
+            document.getElementById('btn-back').innerText = txt.back;
+            document.getElementById('btn-next').innerText = txt.next;
+            document.getElementById('btn-submit').innerText = txt.submit;
+            
+            // Login & Theme Buttons
+            document.getElementById('btn-lang').innerText = txt.langToggle;
+            document.getElementById('login-lang-btn').innerText = txt.langToggle;
+            document.getElementById('btn-theme').innerText = isLightMode ? txt.themeDark : txt.themeLight;
+            
+            // Exam Header Elements
+            document.getElementById('t-q-word').innerText = txt.question;
+            document.getElementById('t-q-title').innerText = txt.question;
+            document.getElementById('t-view-exp').innerHTML = txt.viewExp;
+            document.getElementById('q-counter').innerHTML = `<span id="t-q-title">${txt.question}</span> <span id="q-num-display">${currentQuestion + 1}</span> / 20`;
+            
+            // Login Screen Elements
+            document.getElementById('t-sys-title').innerText = txt.sysTitle;
+            document.getElementById('t-sys-sub').innerText = txt.sysSub;
+            document.getElementById('t-sys-id-lbl').innerText = txt.sysIdLbl;
+            document.getElementById('t-sys-pass-lbl').innerText = txt.sysPassLbl;
+            document.getElementById('t-sys-btn').innerText = txt.sysBtn;
+            
+            document.getElementById('t-stu-title').innerText = txt.stuTitle;
+            document.getElementById('t-stu-sub').innerText = txt.stuSub;
+            document.getElementById('t-stu-code-lbl').innerText = txt.stuCodeLbl;
+            document.getElementById('t-stu-pass-lbl').innerText = txt.stuPassLbl;
+            document.getElementById('t-stu-btn').innerText = txt.stuBtn;
+
+            document.getElementById('err-step1').innerText = '';
+            document.getElementById('err-step2').innerText = '';
+            
+            // Modals
+            document.getElementById('gift-title').innerText = txt.giftTitle;
+            document.getElementById('btn-continue').innerText = txt.continueBtn;
+            document.getElementById('t-result-title').innerText = txt.resultTitle;
+            document.getElementById('btn-restart').innerText = txt.restart;
+        }
+
+        function renderQuestion() {
+            const q = questionsData[currentQuestion];
+            const txt = i18n[currentLang];
+            
+            document.getElementById('q-num-text').innerText = currentQuestion + 1;
+            document.getElementById('q-num-display').innerText = currentQuestion + 1;
+            
+            const targetOutputBox = document.getElementById('target-output');
+            if(q.isInline) {
+                document.getElementById('t-instruction').innerHTML = `${txt.instructionInline} <span class="inline-target">"${q.target}"</span>`;
+                targetOutputBox.style.display = 'none';
+            } else {
+                document.getElementById('t-instruction').innerHTML = txt.instructionBox;
+                targetOutputBox.innerHTML = q.target.replace(/\n/g, '<br>') + '<svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>';
+                targetOutputBox.style.display = 'block';
+            }
+
+            const statusBadge = document.getElementById('q-status-badge');
+            if (userAnswers[currentQuestion] !== null) {
+                statusBadge.innerText = txt.ans;
+                statusBadge.className = 'q-status answered';
+            } else {
+                statusBadge.innerText = txt.unans;
+                statusBadge.className = 'q-status';
+            }
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach((optStr, idx) => {
+                const isSelected = userAnswers[currentQuestion] === idx;
+                const optHtml = `
+                    <div class="option-card ${isSelected ? 'selected' : ''}" onclick="selectOption(${idx})">
+                        <div class="radio-col">
+                            ${idx + 1}
+                            <div class="radio-btn"></div>
+                        </div>
+                        <div class="code-col">
+                            ${fmt(optStr)}
+                            <svg class="zoom-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                        </div>
+                    </div>
+                `;
+                optsContainer.innerHTML += optHtml;
+            });
+
+            document.getElementById('btn-back').disabled = currentQuestion === 0;
+            document.getElementById('btn-next').disabled = currentQuestion === 19;
+        }
+
+        function selectOption(index) {
+            userAnswers[currentQuestion] = index;
+            renderQuestion();
+            
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            if (answeredCount > 0 && answeredCount % 5 === 0 && userAnswers[currentQuestion] !== null) {
+                if (!window[`milestone${answeredCount}`]) {
+                    window[`milestone${answeredCount}`] = true;
+                    showMotivation(answeredCount);
+                }
+            }
+        }
+
+        function changeQuestion(step) {
+            currentQuestion += step;
+            if (currentQuestion < 0) currentQuestion = 0;
+            if (currentQuestion > 19) currentQuestion = 19;
+            renderQuestion();
+        }
+
+        function showMotivation(count) {
+            const txt = i18n[currentLang];
+            const msgs = { 5: txt.m5, 10: txt.m10, 15: txt.m15 };
+            document.getElementById('gift-text').innerText = msgs[count] || txt.m5;
+            document.getElementById('gift-modal').style.display = 'flex';
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function startTimer(duration) {
+            let timer = duration, minutes, seconds;
+            const display = document.getElementById('time-display');
+            timerInterval = setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                let textMinutes = minutes;
+                if(currentLang === 'en') {
+                    display.textContent = textMinutes;
+                } else {
+                    display.textContent = `${textMinutes} دقيقة متبقية`;
+                }
+                if (--timer < 0) { clearInterval(timerInterval); finishTest(); }
+            }, 1000);
+        }
+
+        function finishTest() {
+            clearInterval(timerInterval);
+            const txt = i18n[currentLang];
+            let score = 0; let reviewHTML = '';
+
+            questionsData.forEach((q, i) => {
+                const userAns = userAnswers[i];
+                const isCorrect = userAns === q.correct;
+                if (isCorrect) score++;
+
+                const trickText = currentLang === 'en' ? q.trick_en : q.trick_ar;
+
+                reviewHTML += `
+                    <div style="border-bottom: 2px solid var(--glass-border); padding-bottom: 30px; margin-bottom: 30px;">
+                        <h4 style="color: var(--tofas-blue); font-size: 1.6rem; font-weight: 900; margin-bottom: 15px;">${txt.question} ${i + 1}</h4>
+                        <div class="result-code">
+                            <strong>${txt.yourProto}</strong> <span class="${isCorrect ? 'correct-ans' : 'wrong-ans'}">
+                            ${userAns !== null ? txt.option + ' ' + (userAns + 1) : txt.notExec}
+                            </span><br>
+                            <strong>${txt.masterProto}</strong> <span style="color:var(--green)">${txt.option} ${q.correct + 1}</span>
+                        </div>
+                        <div class="trick-box"><strong>💡 ${txt.trickTag}</strong> ${trickText}</div>
+                    </div>
+                `;
+            });
+
+            const percentage = (score/20)*100;
+            document.getElementById('final-score').innerText = `${txt.score}: ${score} / 20 (${percentage}%)`;
+            document.getElementById('review-container').innerHTML = reviewHTML;
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
+
